@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using SuperCRM.Application.DTOs.SalesOrders;
 using SuperCRM.Domain.Entities;
 
@@ -86,6 +87,9 @@ namespace SuperCRM.Application.Interfaces.Services
         int page,
         int pageSize,
         CancellationToken cancellationToken = default);
+
+        Task<AgentsKpiDto> GetAgentsCommissionAsync(DateTime startDate, DateTime endDate, Guid agentId, int page, 
+            int pageSize, CancellationToken cancellationToken = default);
 
 
         Task SaveDraftLineSpecialNotesAsync(

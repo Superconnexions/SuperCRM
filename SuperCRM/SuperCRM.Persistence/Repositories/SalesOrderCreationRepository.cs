@@ -177,7 +177,7 @@ namespace SuperCRM.Persistence.Repositories
                 .AsNoTracking()
                 .Where(x =>
                     x.UserId == userId &&
-                    x.IsApproved )
+                    x.IsApproved)
                 .FirstOrDefaultAsync(cancellationToken);
         }
 
@@ -206,9 +206,9 @@ namespace SuperCRM.Persistence.Repositories
         int pageSize,
         CancellationToken cancellationToken = default
         )
-            {
-                page = page <= 0 ? 1 : page;
-                pageSize = pageSize <= 0 ? 20 : pageSize;
+        {
+            page = page <= 0 ? 1 : page;
+            pageSize = pageSize <= 0 ? 20 : pageSize;
 
 
             //var salesQuery = _dbContext.Sales
@@ -323,7 +323,7 @@ namespace SuperCRM.Persistence.Repositories
                     CompletedLines = saleLines.Count(l => l.Completed),
                     CancelledOrRejectedLines = saleLines.Count(l => l.CancelledOrRejected),
 
-                    HasSpecialNotes = saleLines.Any(l =>!string.IsNullOrWhiteSpace(l.SpecialNotes)),
+                    HasSpecialNotes = saleLines.Any(l => !string.IsNullOrWhiteSpace(l.SpecialNotes)),
 
                     SoldByUserId = s.SoldByUserId,
                     SoldByAgentId = s.SoldByAgentId,
@@ -333,13 +333,13 @@ namespace SuperCRM.Persistence.Repositories
                     EmailSentToProvider = s.EmailSentToProvider
                 };
 
-                var items = await query
-                    .Skip((page - 1) * pageSize)
-                    .Take(pageSize)
-                    .ToListAsync(cancellationToken);
+            var items = await query
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(cancellationToken);
 
-                return (items, totalRecords);
-            }
+            return (items, totalRecords);
+        }
 
 
         public async Task<(List<SalesOrderHistoryDto> Items, int TotalRecords)> GetSalesOrderManageAsync(
@@ -1219,14 +1219,8 @@ namespace SuperCRM.Persistence.Repositories
 
         // END Admin Dashboard
 
-        public async Task<AgentsKpiDto> GetAgentsKpiAsync(
-        DateTime orderDateFrom,
-        DateTime orderDateTo,
-        Guid? agentId,
-        byte? salesOrderStatus,
-        int page,
-        int pageSize,
-        CancellationToken cancellationToken = default)
+        public async Task<AgentsKpiDto> GetAgentsKpiAsync(DateTime orderDateFrom, DateTime orderDateTo, Guid? agentId,
+               byte? salesOrderStatus, int page, int pageSize, CancellationToken cancellationToken = default)
         {
             page = page <= 0 ? 1 : page;
             pageSize = pageSize <= 0 ? 20 : pageSize;
@@ -1379,6 +1373,36 @@ namespace SuperCRM.Persistence.Repositories
                 AgentOptions = agentOptions,
                 Items = rows
             };
+        }
+
+
+        public Task<AgentsKpiDto> GetAgentCommissionRepoAsync(DateTime startDate, DateTime endDate, Guid agentId,
+             int page, int pageSize, CancellationToken cancellationToken = default)
+        {
+            page = page <= 0 ? 1 : page;
+            pageSize = pageSize <= 0 ? 20 : pageSize;
+
+            var allAgents = (from a in _dbContext.Agents.AsNoTracking()
+                             join up in _dbContext.UserProfiles.AsNoTracking() on a.UserId equals up.UserId
+                             join user in _dbContext.Users.AsNoTracking() on up.UserId equals user.Id
+                             select new
+                             {
+                                 a.AgentId,
+                                 a.AgentCode,
+                                 user.Id,
+                                 user.Email,
+                                 AgentFirstName=up.FirstName!= null ? up.FirstName:"",
+                                 AgentLastName = up.LastName != null ? up.LastName : "",
+                             });
+
+
+            foreach (var agent in allAgents)
+            {
+                
+            }
+
+            return null;
+
         }
 
 

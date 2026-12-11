@@ -888,6 +888,12 @@ namespace SuperCRM.Application.Services
                 cancellationToken);
         }
 
+        public Task<AgentsKpiDto> GetAgentsCommissionAsync(DateTime startDate, DateTime endDate, Guid agentId, 
+            int page, int pageSize, CancellationToken cancellationToken)
+        {
+            return _repository.GetAgentCommissionRepoAsync(startDate, endDate, agentId, page, pageSize, cancellationToken);
+        }
+
 
         public async Task SaveDraftLineSpecialNotesAsync(
         Guid salesOrderDraftId,

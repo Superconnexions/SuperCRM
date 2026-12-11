@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using SuperCRM.Application.DTOs.SalesOrders;
 using SuperCRM.Domain.Entities;
 
@@ -92,14 +93,11 @@ namespace SuperCRM.Application.Interfaces.Persistence
         Task<List<DashboardUserOptionDto>> GetAdminUserOptionsAsync(
             CancellationToken cancellationToken = default);
 
-        Task<AgentsKpiDto> GetAgentsKpiAsync(
-        DateTime orderDateFrom,
-        DateTime orderDateTo,
-        Guid? agentId,
-        byte? salesOrderStatus,
-        int page,
-        int pageSize,
-        CancellationToken cancellationToken = default);
+        Task<AgentsKpiDto> GetAgentsKpiAsync( DateTime orderDateFrom, DateTime orderDateTo, Guid? agentId,
+        byte? salesOrderStatus, int page, int pageSize, CancellationToken cancellationToken = default);
+
+        Task<AgentsKpiDto> GetAgentCommissionRepoAsync(DateTime startDate, DateTime endDate, Guid agentId, 
+            int page, int pageSize, CancellationToken cancellationToken = default);
 
         Task SaveDraftLineSpecialNotesAsync(
         Guid salesOrderDraftId,

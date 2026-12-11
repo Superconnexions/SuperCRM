@@ -4,10 +4,12 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using NuGet.Protocol.Core.Types;
 using SuperCRM.Application.DTOs.SalesOrders;
 using SuperCRM.Application.Interfaces.Services;
+using SuperCRM.Domain.Entities;
 using SuperCRM.Domain.Enums;
 using SuperCRM.Web.Helpers;
 using SuperCRM.Web.ViewModels.SalesOrders;
 using System.Security.Claims;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace SuperCRM.Web.Controllers
 {
@@ -1900,6 +1902,65 @@ namespace SuperCRM.Web.Controllers
             return PartialView("_SalesOrderSummaryModal", model);
         }
         // END
+
+
+        // Agent earning
+
+        [HttpGet]
+        [HttpPost]
+        [Authorize(Roles = "SuperAdmin,SuperCRMAdmin")]
+        public async Task<IActionResult> AgentCommissionSummary(
+        DateTime? SearchDate,
+        Guid agentId,
+        int page = 1,
+        int pageSize = 20,
+        CancellationToken cancellationToken = default)
+        {
+            var currentUserId = GetCurrentUserId();
+
+            //Guid? createdByUserId = null;
+
+            var startDate = SearchDate?.Date ?? DateTime.Today;
+
+            startDate = new DateTime(startDate.Year, startDate.Month, 1);
+            var endDate = new DateTime(startDate.Year, startDate.Month, DateTime.DaysInMonth(startDate.Year, startDate.Month));
+
+
+            var commiResult = await _salesOrderCreationService.GetAgentsCommissionAsync( startDate, endDate, agentId,
+               page, pageSize, cancellationToken);
+
+
+            //var endDate = 
+
+
+            //if (string.IsNullOrWhiteSpace(model.EmailOrMobile))
+            //{
+            //    if (!model.CreatedDateFrom.HasValue &&
+            //        !model.CreatedDateTo.HasValue)
+            //    {
+            //        model.CreatedDateFrom = DateTime.UtcNow.Date.AddDays(-30);
+            //        model.CreatedDateTo = DateTime.UtcNow.Date;
+            //    }
+            //}
+
+            //var result = await _salesOrderCustomerService.GetCustomerManagementListAsync(
+            //    createdByUserId,
+            //    model.CreatedDateFrom,
+            //    model.CreatedDateTo,
+            //    model.CustomerCode,
+            //    model.EmailOrMobile,
+            //    model.Page,
+            //    model.PageSize,
+            //    cancellationToken);
+
+            //model.IsAgentView = isAgentView;
+            //model.Customers = result.Items;
+            //model.TotalRecords = result.TotalRecords;
+
+            return View();
+        }
+
+
 
     }
 }
