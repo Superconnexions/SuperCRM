@@ -1376,7 +1376,7 @@ namespace SuperCRM.Persistence.Repositories
         }
 
 
-        public Task<AgentsKpiDto> GetAgentCommissionRepoAsync(DateTime startDate, DateTime endDate, Guid agentId,
+        public async Task<AgentsKpiDto> GetAgentCommissionRepoAsync(DateTime startDate, DateTime endDate, Guid agentId,
              int page, int pageSize, CancellationToken cancellationToken = default)
         {
             page = page <= 0 ? 1 : page;
@@ -1393,12 +1393,23 @@ namespace SuperCRM.Persistence.Repositories
                                  user.Email,
                                  AgentFirstName=up.FirstName!= null ? up.FirstName:"",
                                  AgentLastName = up.LastName != null ? up.LastName : "",
+                                 soldByAgentUserId = a.UserId
                              });
 
+            var agentData = new List<AgentsKpiRowDto>();
 
             foreach (var agent in allAgents)
             {
-                
+                var totalOrdersForAgent = _dbContext.Sales.AsNoTracking().Where(s => s.SoldByUserId == agent.soldByAgentUserId).CountAsync(cancellationToken);
+
+                var OrdersFinalisedInDateRange = (from s in _dbContext.Sales.AsNoTracking()
+                                                  join sl in _dbContext.SaleLines.AsNoTracking() on s.SaleId equals sl.SaleId
+                                                  where s.SoldByUserId == agent.soldByAgentUserId
+                                                  && sl.FinalAgentCommissionUpdatedAt >= startDate
+                                                  && sl.FinalAgentCommissionUpdatedAt <= endDate
+                                                  select new { s, sl }
+                                                      );
+
             }
 
             return null;

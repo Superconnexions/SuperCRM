@@ -708,11 +708,17 @@ namespace SuperCRM.Application.Services
             {
                 var line = lines.FirstOrDefault(x => x.SaleLineId == inputLine.SaleLineId);
                 if (line == null) continue;
-
-                line.FinalAgentCommission = inputLine.FinalAgentCommission;
-                line.IsCommissionFinalized = true;
-                line.FinalAgentCommissionUpdatedAt = DateTime.UtcNow;
-                line.UpdatedByUserId = request.UpdatedByUserId;
+                if (inputLine.FinalAgentCommission > 0 && line.IsCommissionFinalized == false)
+                {
+                    line.FinalAgentCommission = inputLine.FinalAgentCommission;
+                    line.IsCommissionFinalized = true;
+                    line.FinalAgentCommissionUpdatedAt = DateTime.UtcNow;
+                    line.UpdatedByUserId = request.UpdatedByUserId;
+                }
+                else if(inputLine.FinalAgentCommission > 0 && line.IsCommissionFinalized == true) {
+                    line.FinalAgentCommission = inputLine.FinalAgentCommission;
+                    line.UpdatedByUserId = request.UpdatedByUserId;
+                }
             }
 
             sale.AgentCommissionAmount = lines.Sum(x => x.FinalAgentCommission);
