@@ -1382,6 +1382,8 @@ namespace SuperCRM.Persistence.Repositories
             page = page <= 0 ? 1 : page;
             pageSize = pageSize <= 0 ? 20 : pageSize;
 
+            endDate = endDate.Date.AddDays(1).AddTicks(-1);
+
             var allAgents = (from a in _dbContext.Agents.AsNoTracking()
                              join up in _dbContext.UserProfiles.AsNoTracking() on a.UserId equals up.UserId
                              join user in _dbContext.Users.AsNoTracking() on up.UserId equals user.Id
@@ -1394,25 +1396,57 @@ namespace SuperCRM.Persistence.Repositories
                                  AgentFirstName=up.FirstName!= null ? up.FirstName:"",
                                  AgentLastName = up.LastName != null ? up.LastName : "",
                                  soldByAgentUserId = a.UserId
-                             });
+                             }).ToList();
 
             var agentData = new List<AgentsKpiRowDto>();
 
             foreach (var agent in allAgents)
             {
-                var totalOrdersForAgent = _dbContext.Sales.AsNoTracking().Where(s => s.SoldByUserId == agent.soldByAgentUserId).CountAsync(cancellationToken);
+                var allOrders = await (from s in _dbContext.Sales.AsNoTracking()
+                                       join sl in _dbContext.SaleLines.AsNoTracking() on s.SaleId equals sl.SaleId
+                                       where s.SoldByUserId == agent.soldByAgentUserId
+                                       select new { s, sl }).ToListAsync();
 
-                var OrdersFinalisedInDateRange = (from s in _dbContext.Sales.AsNoTracking()
-                                                  join sl in _dbContext.SaleLines.AsNoTracking() on s.SaleId equals sl.SaleId
-                                                  where s.SoldByUserId == agent.soldByAgentUserId
-                                                  && sl.FinalAgentCommissionUpdatedAt >= startDate
-                                                  && sl.FinalAgentCommissionUpdatedAt <= endDate
-                                                  select new { s, sl }
-                                                      );
+                var AllOrdersCount = allOrders.Select(x => x.s.SaleId).Distinct().Count();
 
+                var OrdersInDateRange = await (from s in _dbContext.Sales.AsNoTracking()
+                                              join sl in _dbContext.SaleLines.AsNoTracking() on s.SaleId equals sl.SaleId
+                                              where s.SoldByUserId == agent.soldByAgentUserId
+                                              && sl.FinalAgentCommissionUpdatedAt >= startDate
+                                              && sl.FinalAgentCommissionUpdatedAt <= endDate
+                                              select new { s, sl }).ToListAsync();
+
+                var DateRangeOrdersCount = OrdersInDateRange.Select(x => x.s.SaleId).Distinct().Count();
+
+                var finalCommThisMonth = OrdersInDateRange.Sum(x => x.sl.FinalAgentCommission);
+                var finalCommAlltime = allOrders.Sum(x => x.sl.FinalAgentCommission);
+
+                var totalUnsettledCommAlltime =await _dbContext.Sales.AsNoTracking().Where(x=>x.SoldByUserId == agent.soldByAgentUserId).SumAsync(x => x.AgentCommissionAmount, cancellationToken);
+                var actualUnsettlCommAllTime = Math.Max(0m, totalUnsettledCommAlltime - finalCommAlltime);
+
+                agentData.Add( new AgentsKpiRowDto {
+                    AgentId = agent.soldByAgentUserId,
+                    AgentCode = agent.AgentCode,
+                    FullName = ((agent.AgentFirstName ?? "") + " " + (agent.AgentLastName ?? "")).Trim(),
+                    Email = agent.Email ?? "",
+                    TotalSalesOrder = AllOrdersCount,
+                    TotalSalesOrderInDateRange = DateRangeOrdersCount,
+                    CommissionUnsettled = actualUnsettlCommAllTime,
+                    CommissionSettledInDateRange = finalCommThisMonth
+                });
             }
 
-            return null;
+            return new AgentsKpiDto
+            {
+                OrderDateFrom = startDate,
+                OrderDateTo = endDate,
+                AgentId = agentId,
+                //Page = page,
+                //PageSize = pageSize,
+                //TotalRecords = totalRecords,
+                Items = agentData
+            };
+
 
         }
 

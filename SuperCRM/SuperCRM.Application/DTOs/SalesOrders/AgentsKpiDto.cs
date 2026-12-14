@@ -32,9 +32,12 @@
 
         public int TotalCustomer { get; set; }
         public int TotalSalesOrder { get; set; }
+        public int TotalSalesOrderInDateRange { get; set; }
 
         public decimal CommissionUnsettled { get; set; }
+        public decimal CommissionUnsettledInDateRange { get; set; }
         public decimal CommissionSettled { get; set; }
+        public decimal CommissionSettledInDateRange { get; set; }
         public decimal CommissionDistributed { get; set; }
 
         public List<AgentsKpiStatusCountDto> StatusCounts { get; set; } = new();
