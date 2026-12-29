@@ -33,6 +33,7 @@ namespace SuperCRM.Web.ViewModels.SalesOrders
 
         public int TotalCustomer { get; set; }
         public int TotalSalesOrder { get; set; }
+        public int TotalSalesOrderInDateRange { get; set; }
 
         public decimal CommissionUnsettled { get; set; }
         public decimal CommissionSettled { get; set; }
