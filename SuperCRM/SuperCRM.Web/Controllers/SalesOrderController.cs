@@ -1930,34 +1930,27 @@ namespace SuperCRM.Web.Controllers
                page, pageSize, cancellationToken);
 
 
-            //var endDate = 
+           var result = new AgentsKpiViewModel
+            {
+                OrderDateFrom = startDate,
+                Page = commiResult.Page,
+                TotalRecords = commiResult.TotalRecords,
+                Items = commiResult.Items.Select(x => new AgentsKpiRowViewModel
+                {
+                    AgentId = x.AgentId,
+                    AgentCode = x.AgentCode,
+                    FullName = x.FullName,
+                    Email = x.Email,
+                    TotalSalesOrder = x.TotalSalesOrder,
+                    TotalSalesOrderInDateRange = x.TotalSalesOrderInDateRange,
+                    CommissionUnsettled = x.CommissionUnsettled,
+                    CommissionSettled = x.CommissionSettledInDateRange
+                }).ToList()
 
+            };
 
-            //if (string.IsNullOrWhiteSpace(model.EmailOrMobile))
-            //{
-            //    if (!model.CreatedDateFrom.HasValue &&
-            //        !model.CreatedDateTo.HasValue)
-            //    {
-            //        model.CreatedDateFrom = DateTime.UtcNow.Date.AddDays(-30);
-            //        model.CreatedDateTo = DateTime.UtcNow.Date;
-            //    }
-            //}
-
-            //var result = await _salesOrderCustomerService.GetCustomerManagementListAsync(
-            //    createdByUserId,
-            //    model.CreatedDateFrom,
-            //    model.CreatedDateTo,
-            //    model.CustomerCode,
-            //    model.EmailOrMobile,
-            //    model.Page,
-            //    model.PageSize,
-            //    cancellationToken);
-
-            //model.IsAgentView = isAgentView;
-            //model.Customers = result.Items;
-            //model.TotalRecords = result.TotalRecords;
-
-            return View();
+            
+            return View(result);
         }
 
 
