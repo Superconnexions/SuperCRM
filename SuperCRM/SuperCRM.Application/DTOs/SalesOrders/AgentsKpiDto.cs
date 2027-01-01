@@ -41,6 +41,7 @@
         public decimal CommissionDistributed { get; set; }
 
         public List<AgentsKpiStatusCountDto> StatusCounts { get; set; } = new();
+        public List<AgentAllSalesLineDto> AllSalesLine { get; set; } = new();
     }
 
     public class AgentsKpiStatusCountDto
@@ -48,5 +49,16 @@
         public byte Status { get; set; }
         public string StatusText { get; set; } = "";
         public int Count { get; set; }
+    }
+
+    public class AgentAllSalesLineDto
+    {
+        public string ProductName { get; set; } = "";
+        public string Provider { get; set; } = "";
+        public DateTime SaleDate { get; set; }
+        public DateTime? FinalCommissionDate { get; set; }
+        public decimal DefaultCommision { get; set; }
+        public decimal ActualCommissionByAdmin { get; set; }
+        public string OrderNo { get; set; }
     }
 }

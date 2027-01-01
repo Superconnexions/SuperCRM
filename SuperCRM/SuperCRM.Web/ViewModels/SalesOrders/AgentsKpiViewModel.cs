@@ -40,6 +40,7 @@ namespace SuperCRM.Web.ViewModels.SalesOrders
         public decimal CommissionDistributed { get; set; }
 
         public List<AgentsKpiStatusCountViewModel> StatusCounts { get; set; } = new();
+        public List<AgentAllSalesLineViewModel> AllsaleItems { get; set; } = new();
     }
 
     public class AgentsKpiStatusCountViewModel
@@ -47,5 +48,15 @@ namespace SuperCRM.Web.ViewModels.SalesOrders
         public byte Status { get; set; }
         public string StatusText { get; set; } = "";
         public int Count { get; set; }
+    }
+    public class AgentAllSalesLineViewModel
+    {
+        public string ProductName { get; set; } = "";
+        public string Provider { get; set; } = "";
+        public DateTime SaleDate { get; set; }
+        public DateTime? FinalCommissionDate { get; set; }
+        public decimal DefaultCommision { get; set; }
+        public decimal ActualCommissionByAdmin { get; set; }
+        public string OrderNo { get; set; }
     }
 }
