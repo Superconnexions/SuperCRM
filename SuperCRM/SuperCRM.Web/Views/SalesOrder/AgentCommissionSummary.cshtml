@@ -35,8 +35,8 @@
                 <label class="form-label">Commission Month</label>
                 <div class="crm-date-wrap">
                     <input type="month" id="orderDateFrom" name="orderDateFrom" value="@Model.OrderDateFrom.ToString("yyyy-MM")"
-                           max="@DateTime.Now.ToString("yyyy-MM")" class="form-control" required 
-                     />
+                           max="@DateTime.Now.ToString("yyyy-MM")" class="form-control" required onclick="this.showPicker()" 
+                           />
                     <button type="button" class="crm-date-btn" onclick="document.getElementById('orderDateFrom').showPicker()">
                         <i class="bi bi-calendar3"></i>
                     </button>
@@ -129,11 +129,11 @@
                     }
                     else
                     {
-                        @* var index = 0; *@
+                        var index = 0;
 
                         foreach (var item in Model.Items)
                         {
-                            @* var modalId = $"agentStatusModal_{index}"; *@
+                            var modalId = $"agentStatusModal_{index}";
 
                             <tr>
                                 <td><strong>@item.AgentCode</strong></td>
@@ -144,7 +144,7 @@
                                     <a href="#"
                                        class="crm-status-badge text-decoration-none"
                                        data-bs-toggle="modal"
-                                        @* data-bs-target="#@modalId" *@>
+                                        data-bs-target="#@modalId">
                                         @item.TotalSalesOrderInDateRange.ToString("N0")
                                     </a>
                                 </td>
@@ -152,7 +152,7 @@
                                 <td class="text-end">@item.CommissionSettled.ToString("N2")</td>
                             </tr>
 
-                            @* index++; *@
+                            index++;
                         }
                     }
                 </tbody>
@@ -176,7 +176,7 @@
 
                 <div class="modal-header bg-primary text-white">
                     <h5 class="modal-title">
-                        Sales Order Status Summary - @item.AgentCode
+                        Sales Order Summary - @item.AgentCode
                     </h5>
                     <button type="button"
                             class="btn-close btn-close-white"
@@ -190,15 +190,20 @@
                         <strong>Email:</strong> @item.Email
                     </div>
 
-                    <table class="crm-grid-table">
+                    <table class="crm-grid-table modHeadCls">
                         <thead>
                             <tr>
-                                <th>Status</th>
-                                <th class="text-end">Count</th>
+                                <th>Sales Order No</th>
+                                <th>Order Date</th>
+                                <th>Product Name</th>
+                                <th>Provider</th>
+                                <th>Default<br />Commission</th>
+                                <th>Commission<br />Date</th>
+                                <th class="text-end">Final<br />Commission</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @if (!item.StatusCounts.Any())
+                            @if (!item.AllsaleItems.Any())
                             {
                                 <tr>
                                     <td colspan="2" class="text-center crm-subtitle py-3">
@@ -208,11 +213,16 @@
                             }
                             else
                             {
-                                foreach (var status in item.StatusCounts)
+                                foreach (var sItem in item.AllsaleItems)
                                 {
                                     <tr>
-                                        <td>@status.StatusText</td>
-                                        <td class="text-end">@status.Count.ToString("N0")</td>
+                                        <td>@sItem.OrderNo</td>
+                                        <td>@sItem.SaleDate</td>
+                                        <td>@sItem.ProductName</td>
+                                        <td>@sItem.Provider</td>
+                                        <td>@sItem.DefaultCommision</td>
+                                        <td>@sItem.FinalCommissionDate</td>
+                                        <td class="text-end">@sItem.ActualCommissionByAdmin</td>
                                     </tr>
                                 }
                             }
@@ -223,14 +233,14 @@
             </div>
         </div>
     </div>
-
+    
     modalIndex++;
 }
 
 @section Scripts {
     <script>
-        document.getElementById('agentCommSearchForm')?.addEventListener('submit', function(e) {
-
+        document.getElementById('agentCommSearchForm')?.addEventListener('submit', function(e) 
+        {
                 const fromDate = document.getElementById('orderDateFrom')?.value;
 
             var orderDateFrom = DateTime.ParseExact(
@@ -238,13 +248,16 @@
                 "yyyy-MM",
                 CultureInfo.InvariantCulture
             );
-                // const toDate = document.getElementById('orderDateTo')?.value;
-
-                // if (fromDate > toDate) {
-                //     alert('Order Date From cannot be greater than Order Date To.');
-                //     e.preventDefault();
-                //     return false;
-                // }
-            });
+        });
     </script>
 }
+<style>
+    .modHeadCls thead th 
+    {
+        font-weight: 500 !important ;
+    }
+    .modHeadCls tbody td 
+    {
+        font-size: 14px !important;
+    }
+</style>
