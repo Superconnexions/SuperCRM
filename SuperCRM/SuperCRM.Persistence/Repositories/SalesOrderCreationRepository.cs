@@ -1424,6 +1424,17 @@ namespace SuperCRM.Persistence.Repositories
                 var totalUnsettledCommAlltime =await _dbContext.Sales.AsNoTracking().Where(x=>x.SoldByUserId == agent.soldByAgentUserId).SumAsync(x => x.AgentCommissionAmount, cancellationToken);
                 var actualUnsettlCommAllTime = Math.Max(0m, totalUnsettledCommAlltime - finalCommAlltime);
 
+                var allSalesLindinDateRange = OrdersInDateRange.Select(x => new AgentAllSalesLineDto
+                {
+                    ProductName = x.sl.ProductName,
+                    Provider = x.s.ProviderId == null ? "SuperCRM" : (from p in _dbContext.Providers where p.ProviderId == x.s.ProviderId select p.ProviderName).FirstOrDefault(),
+                    SaleDate = x.s.OrderDate,
+                    FinalCommissionDate = x.sl.FinalAgentCommissionUpdatedAt,
+                    DefaultCommision = x.sl.CalculatedAgentCommission,
+                    ActualCommissionByAdmin = x.sl.FinalAgentCommission,
+                    OrderNo = x.s.OrderNo
+                }).OrderBy(x=>x.OrderNo).ToList();
+
                 agentData.Add( new AgentsKpiRowDto {
                     AgentId = agent.soldByAgentUserId,
                     AgentCode = agent.AgentCode,
@@ -1432,7 +1443,9 @@ namespace SuperCRM.Persistence.Repositories
                     TotalSalesOrder = AllOrdersCount,
                     TotalSalesOrderInDateRange = DateRangeOrdersCount,
                     CommissionUnsettled = actualUnsettlCommAllTime,
-                    CommissionSettledInDateRange = finalCommThisMonth
+                    CommissionSettledInDateRange = finalCommThisMonth,
+                    AllSalesLine = allSalesLindinDateRange
+
                 });
             }
 
@@ -1446,8 +1459,6 @@ namespace SuperCRM.Persistence.Repositories
                 //TotalRecords = totalRecords,
                 Items = agentData
             };
-
-
         }
 
 
