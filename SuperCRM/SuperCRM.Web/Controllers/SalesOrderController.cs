@@ -1910,7 +1910,7 @@ namespace SuperCRM.Web.Controllers
         [HttpPost]
         [Authorize(Roles = "SuperAdmin,SuperCRMAdmin")]
         public async Task<IActionResult> AgentCommissionSummary(
-        DateTime? SearchDate,
+        DateTime? orderDateFrom,
         Guid agentId,
         int page = 1,
         int pageSize = 20,
@@ -1920,17 +1920,17 @@ namespace SuperCRM.Web.Controllers
 
             //Guid? createdByUserId = null;
 
-            var startDate = SearchDate?.Date ?? DateTime.Today;
+            var startDate = orderDateFrom?.Date ?? DateTime.Today;
 
             startDate = new DateTime(startDate.Year, startDate.Month, 1);
             var endDate = new DateTime(startDate.Year, startDate.Month, DateTime.DaysInMonth(startDate.Year, startDate.Month));
 
 
-            var commiResult = await _salesOrderCreationService.GetAgentsCommissionAsync( startDate, endDate, agentId,
+            var commiResult = await _salesOrderCreationService.GetAgentsCommissionAsync(startDate, endDate, agentId,
                page, pageSize, cancellationToken);
 
 
-           var result = new AgentsKpiViewModel
+            var result = new AgentsKpiViewModel
             {
                 OrderDateFrom = startDate,
                 Page = commiResult.Page,
@@ -1944,12 +1944,22 @@ namespace SuperCRM.Web.Controllers
                     TotalSalesOrder = x.TotalSalesOrder,
                     TotalSalesOrderInDateRange = x.TotalSalesOrderInDateRange,
                     CommissionUnsettled = x.CommissionUnsettled,
-                    CommissionSettled = x.CommissionSettledInDateRange
+                    CommissionSettled = x.CommissionSettledInDateRange,
+                    AllsaleItems = x.AllSalesLine.Select(y => new AgentAllSalesLineViewModel
+                    {
+                        ProductName = y.ProductName,
+                        SaleDate = y.SaleDate,
+                        Provider = y.Provider,
+                        DefaultCommision = y.DefaultCommision,
+                        FinalCommissionDate = y.FinalCommissionDate,
+                        ActualCommissionByAdmin = y.ActualCommissionByAdmin,
+                        OrderNo = y.OrderNo
+                    }).ToList()
                 }).ToList()
 
             };
 
-            
+
             return View(result);
         }
 
